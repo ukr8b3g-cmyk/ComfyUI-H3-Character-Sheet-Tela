@@ -2,6 +2,7 @@
 import hashlib
 from functools import lru_cache
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ from safetensors import SafetensorError, safe_open
 HOME = Path(folder_paths.get_user_directory()) / "h3-sheet-tela"
 LOCAL = Path(__file__).with_name("local.json")
 LOCK = threading.Lock()
+log = logging.getLogger(__name__)
 SLOTS = {
     "checkpoint": ("diffusion_models", ("minimax_h3_image_pruned_int8_convrot.safetensors", "minimax-h3-image-int4.safetensors")),
     "text_encoder": ("text_encoders", ("qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "qwen3vl_32b_minimax_h3_int4.safetensors")),
@@ -107,7 +109,10 @@ def binary(name):
     cfg = settings()
     candidates = [cfg.get(name)]
     if name == "tela":
-        candidates.extend([os.getenv("TELA_EXE"), shutil.which("tela"), HOME / "runtime/0.5.18/bin/tela.exe"])
+        candidates.extend([os.getenv("TELA_EXE"), shutil.which("tela")])
+        managed = HOME / "runtime/0.5.18"
+        if (managed / "assets").is_dir():
+            candidates.append(managed / "bin/tela.exe")
     else:
         candidates.extend([shutil.which(name), HOME / f"runtime/ffmpeg-8.0.1/bin/{name}.exe"])
     return next((Path(path).resolve() for path in candidates if path and Path(path).is_file()), None)
@@ -117,17 +122,17 @@ def install_package(component):
         raise RuntimeError("Configure an existing Tela and FFmpeg installation for this platform.")
     if component == "tela":
         info = subprocess.check_output(["nvidia-smi"], text=True, errors="replace")
-        version = re.search(r"CUDA (?:UMD )?Version:\s*(\d+)\.(\d+)", info)
+        version = re.search(r"CUDA (?:UMD )?Version:\s*(\d+)\.\d+", info)
         if not version:
             raise RuntimeError("Could not read CUDA driver support. Configure an existing tela executable.")
-        cuda = "cu134" if tuple(map(int, version.groups())) >= (13, 4) else "cu128"
+        cuda = "cu134" if int(version[1]) >= 13 else "cu128"
         url = f"https://github.com/sfumato-ai/tela/releases/download/v0.5.18/tela-windows-x86_64-{cuda}.zip"
         digest = {"cu134": "9a960327b4cab148c8aa9f29b33f75335f6301e6e092ef9924f7735ba2f79311", "cu128": "96b9c5c5c1f8bb78d15d07aadb275b71b65f72466a157b4b06fdb246732d030a"}[cuda]
-        target, exe = HOME / "runtime/0.5.18", "tela.exe"
+        target, executables = HOME / "runtime/0.5.18", ("tela.exe",)
     else:
         url = "https://github.com/GyanD/codexffmpeg/releases/download/8.0.1/ffmpeg-8.0.1-essentials_build.zip"
         digest = "e2aaeaa0fdbc397d4794828086424d4aaa2102cef1fb6874f6ffd29c0b88b673"
-        target, exe = HOME / "runtime/ffmpeg-8.0.1", "ffmpeg.exe"
+        target, executables = HOME / "runtime/ffmpeg-8.0.1", ("ffmpeg.exe", "ffprobe.exe")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         archive = Path(tmp) / "download.zip"
@@ -138,10 +143,27 @@ def install_package(component):
                 raise RuntimeError(f"Checksum mismatch for {component}")
         with ZipFile(archive) as package:
             package.extractall(Path(tmp) / "unpacked")
-        root = next((p.parent.parent for p in (Path(tmp) / "unpacked").rglob(exe) if p.parent.name == "bin"), None)
-        if not root or (component == "tela" and not (root / "assets").is_dir()):
+        root = next((p.parent.parent for p in (Path(tmp) / "unpacked").rglob(executables[0])
+                     if p.parent.name == "bin" and all((p.parent / exe).is_file() for exe in executables)), None)
+        if root is None or (component == "tela" and not (root / "assets").is_dir()):
             raise RuntimeError(f"Incomplete {component} archive")
-        root.rename(target)
+        if not target.exists():
+            root.rename(target)
+            return
+        if not target.is_dir() or target.resolve() != target.parent.resolve() / target.name:
+            raise RuntimeError(f"Cannot repair {component} at {target}. Configure externally managed executables in local.json.")
+        # Keep the previous files outside staging so they survive a failed rollback.
+        backup = target.with_name(f".{target.name}-previous-{Path(tmp).name}")
+        target.rename(backup)
+        try:
+            root.rename(target)
+        except OSError:
+            backup.rename(target)
+            raise
+        try:
+            shutil.rmtree(backup)
+        except OSError:
+            log.warning("Setup completed. The previous %s files are still at %s", component, backup)
 
 def check(install=False):
     with LOCK:

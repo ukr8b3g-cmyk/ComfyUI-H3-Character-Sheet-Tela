@@ -316,7 +316,7 @@
       "mode": 0,
       "properties": {
         "cnr_id": "h3-character-sheet-tela",
-        "ver": "0.1.0",
+        "ver": "0.1.1",
         "Node name for S&R": "H3CharacterSheetTelaRender"
       },
       "inputs": [

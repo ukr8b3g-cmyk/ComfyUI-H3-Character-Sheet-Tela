@@ -91,7 +91,7 @@ class Resident:
         if not all(binaries.values()):
             raise RuntimeError("Open Setup on H3 Character Sheet Tela Render to prepare Tela and FFmpeg.")
         budget = budget.strip()
-        if budget.isascii() and budget.isdigit():
+        if budget.isascii() and budget.replace(".", "", 1).isdigit():
             budget += "gb"
         key = (tuple(binaries.values()), tuple((p, p.stat().st_mtime_ns) for p in selected.values()), budget)
         if self.process and self.process.poll() is None and key == self.key:

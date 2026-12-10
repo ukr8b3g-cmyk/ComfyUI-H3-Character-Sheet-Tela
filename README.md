@@ -28,9 +28,9 @@ The Tela runs used an RTX 5060 Ti. Both workflows used the H3 Image INT8 checkpo
 
 ### Install the nodes
 
-In ComfyUI Manager, search for **H3 Character Sheet Designer for Tela** (`h3-character-sheet-tela`). Registry version `0.1.0` corresponds to the GitHub `v0.1` release. Install **H3 Character Sheet Designer** as well to use the bundled workflow. [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
+When the Registry package is available, search ComfyUI Manager for **H3 Character Sheet Designer for Tela** (`h3-character-sheet-tela`). Install **H3 Character Sheet Designer** as well to use the bundled workflow. [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
 
-1. Download the extension ZIP from [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1). Install the [H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) dependency and place this extension in `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/`. Restart ComfyUI. **H3 Character Sheet Tela Render** appears under **H3 / Character Sheet**.
+1. Download the extension ZIP from [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.1). Install the [H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) dependency and place this extension in `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/`. Restart ComfyUI. **H3 Character Sheet Tela Render** appears under **H3 / Character Sheet**.
 2. For a fresh install, open ComfyUI's **Template Library** and search for **MiniMax-H3-Image: Image Edit**. Use its missing-model dialog to get the diffusion model, INT8 text encoder and Image VAE. Its prompt expander is specific to the official workflow. Get the **Reference VAE** separately from the table below. Existing compatible weights can be reused. [Official ComfyUI instructions](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image)
 3. Open **MiniMax H3 Image Character Sheet Designer - Tela** from the custom node templates, or open the JSON linked above. Load a character image, choose the views in the Designer and select the four files in the Tela node. The included JSON selects the NVFP4-AWQ encoder used in the example. Select the INT8 encoder in **Text encoder** if you used the official template to download it.
 4. Click **Setup** and check the result. Queue the workflow when setup has found the runtime and weights. **Save Image** writes the PNG to ComfyUI's output directory. Use **Release Tela** to free VRAM while Tela is idle.
@@ -54,7 +54,7 @@ The Reference VAE encodes source images, while the Image VAE decodes the finishe
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Tela node model fields, Steps, CFG, VRAM budget and Setup button">
 
-**Setup** first checks the selected weight paths, Tela, `ffmpeg` and `ffprobe`. On Windows, if runtime components are missing, confirm the prompt to install Tela v0.5.18 and/or FFmpeg under `ComfyUI/user/h3-sheet-tela/runtime/`. The installer reads NVIDIA driver CUDA support to select a Tela build and verifies the archive hashes. Download model weights separately and select them in the node. [Tela releases](https://github.com/sfumato-ai/tela/releases/tag/v0.5.18) · [FFmpeg 8.0.1 Windows builds](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+**Setup** first checks the selected weight paths, Tela, `ffmpeg` and `ffprobe`. On Windows, if runtime components are missing, confirm the prompt to install Tela v0.5.18 and/or FFmpeg under `ComfyUI/user/h3-sheet-tela/runtime/`. Setup also repairs incomplete installations it manages. It selects cu134 when the NVIDIA driver reports CUDA 13.0 or later and verifies the archive hashes. Download model weights separately and select them in the node. [Tela releases](https://github.com/sfumato-ai/tela/releases/tag/v0.5.18) · [FFmpeg 8.0.1 Windows builds](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
 
 For an existing installation outside the default search locations, set `tela`, `model_root`, `ffmpeg` or `ffprobe` in `local.json` next to this extension's `__init__.py`. Executable entries take full paths. `model_root` points to the directory containing `diffusion_models`, `text_encoders`, and `vae`. ComfyUI's registered model folders are picked up automatically.
 
@@ -74,7 +74,7 @@ Keep the existing **MiniMax H3 Image Character Sheet Designer** node to reuse it
 
 - **Steps and CFG.** The supplied INT8 configuration uses six model-defined PDD steps and CFG 1.0. CFG controls guidance strength. Editing Steps switches to a manual step count. Turn on **Use model schedule** to use the checkpoint's schedule again. The same numeric step count can produce a different schedule when specified manually.
 - **Seed.** Use a fixed positive seed to repeat the starting noise. Tela v0.5.18 treats −1 and 0 as random. Other negative integers are converted to unsigned 64-bit seeds so repeating the input preserves the seed.
-- **VRAM budget (GiB).** Enter `12` or `12gb` for 12 GiB, or use a suffix such as `12000mb` for 12,000 MiB. With `auto`, Tela takes the smaller of the CUDA and NVML free-memory readings when both are available, adds reusable VRAM it already owns, and reserves a safety margin. Tela then chooses how many model layers to keep on the GPU and streams the others as needed. [Tela v0.5.18 options](https://github.com/sfumato-ai/tela/blob/v0.5.18/docs/cli.md#full-cli-option-reference) · [Budget calculation](https://github.com/sfumato-ai/tela/blob/v0.5.18/native/src/models/common/vram.h#L15-L28)
+- **VRAM budget (GiB).** Enter `12.5` or `12.5gb` for 12.5 GiB, or use a suffix such as `12000mb` for 12,000 MiB. With `auto`, Tela takes the smaller of the CUDA and NVML free-memory readings when both are available, adds reusable VRAM it already owns, and reserves a safety margin. Tela then chooses how many model layers to keep on the GPU and streams the others as needed. [Tela v0.5.18 options](https://github.com/sfumato-ai/tela/blob/v0.5.18/docs/cli.md#full-cli-option-reference) · [Budget calculation](https://github.com/sfumato-ai/tela/blob/v0.5.18/native/src/models/common/vram.h#L15-L28)
 
 #### Reading the VRAM log
 
@@ -106,9 +106,9 @@ Tela版はRTX 5060 Tiでの記録です。どちらもH3 Image INT8、NVFP4-AWQ�
 
 ### 導入と最初の生成
 
-ComfyUI Managerでは **H3 Character Sheet Designer for Tela**（`h3-character-sheet-tela`）で検索します。Registry上の `0.1.0` はGitHubの `v0.1` に対応します。ワークフローを使うには **H3 Character Sheet Designer** も必要です。 [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
+Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Designer for Tela**（`h3-character-sheet-tela`）を検索して導入できます。ワークフローを使うには **H3 Character Sheet Designer** も必要です。 [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
 
-1. [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1) から本体ZIPを取得します。[H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) を導入し、この拡張を `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/` に置きます。ComfyUIを再起動すると **H3 / Character Sheet** に **H3 Character Sheet Tela Render** が表示されます。
+1. [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.1) から本体ZIPを取得します。[H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) を導入し、この拡張を `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/` に置きます。ComfyUIを再起動すると **H3 / Character Sheet** に **H3 Character Sheet Tela Render** が表示されます。
 2. 初めて重みを用意する場合は、ComfyUIの **テンプレートライブラリ** で **MiniMax-H3-Image: Image Edit** を開き、不足モデルの画面から生成モデル・INT8テキストエンコーダー・画像VAEを取得します。プロンプト拡張用の重みは公式テンプレート側で使います。Tela用の **参照VAE** は下表から別途取得します。手元に対応する重みがあれば再利用できます。 [ComfyUI公式手順](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image)
 3. カスタムノードのテンプレート一覧から **MiniMax H3 Image Character Sheet Designer - Tela** を開くか、上のJSONを読み込みます。人物画像を選び、Designerでビューを設定し、Telaノードの4欄で重みを選びます。同梱JSONのエンコーダーは作例と同じNVFP4-AWQです。公式テンプレートから取得した場合は **テキストエンコーダー** 欄でINT8を選んでください。
 4. **セットアップ** を開いてランタイムと重みを確認し、**実行**を押します。PNGは **Save Image** がComfyUIの出力先へ保存します。Telaを使い終えたら **Telaを解放** で待機中のエンジンが使うVRAMを解放できます。
@@ -132,7 +132,7 @@ ComfyUI Managerでは **H3 Character Sheet Designer for Tela**（`h3-character-s
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Telaノードのモデル欄、Steps、CFG、VRAM予算、Setupボタン">
 
-**セットアップ** は最初に、選択した重みの場所とローカルのTela・`ffmpeg`・`ffprobe` を確認します。Windowsで不足するものがあれば、確認画面からTela v0.5.18やFFmpegを `ComfyUI/user/h3-sheet-tela/runtime/` に導入できます。TelaはNVIDIAドライバーのCUDA対応状況に合うビルドを選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Tela v0.5.18](https://github.com/sfumato-ai/tela/releases/tag/v0.5.18) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+**セットアップ** は最初に、選択した重みの場所とローカルのTela・`ffmpeg`・`ffprobe` を確認します。Windowsで不足するものがあれば、確認画面からTela v0.5.18やFFmpegを `ComfyUI/user/h3-sheet-tela/runtime/` に導入できます。セットアップで管理対象のランタイムの欠損も復旧できます。NVIDIAドライバーのCUDA対応表示が13.0以上ならcu134を選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Tela v0.5.18](https://github.com/sfumato-ai/tela/releases/tag/v0.5.18) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
 
 別の場所に入れたランタイムや共有モデル棚を使う場合は、この拡張の `__init__.py` と同じ場所の `local.json` で `tela`、`model_root`、`ffmpeg`、`ffprobe` を指定できます。実行ファイルはフルパスで指定します。`model_root` は `diffusion_models`、`text_encoders`、`vae` の親フォルダーです。ComfyUIに登録済みのモデル棚はそのまま使えます。
 
@@ -152,7 +152,7 @@ ComfyUI Managerでは **H3 Character Sheet Designer for Tela**（`h3-character-s
 
 - **ステップ数とCFG**　同梱例のINT8モデルは内蔵PDDの6ステップとCFG 1.0を使います。CFGはプロンプトへの追従を調整するガイダンスの強さです。ステップ数を書き換えると手動指定に切り替わります。**モデル既定のステップを使う**をオンにすると、モデル内蔵のスケジュールに戻ります。同じ6でも、手動指定の場合はスケジュールが変わることがあります。
 - **シード**　正の値を固定すると同じ初期ノイズを使います。Tela v0.5.18では `-1` と `0` がランダムです。ほかの負数は対応する符号なし64ビット値に変換するため、同じ値を再利用できます。
-- **VRAM予算（GiB）**　12 GiBなら `12` または `12gb`、16 GiBなら `16` または `16gb` と入力します。`12000mb` のようにMiBでも指定できます。`auto` はCUDAとNVMLの空き容量を取得し、両方取れれば小さい方を採用します。Telaが再利用できる確保済み領域を加えて安全余裕を引き、GPUに常駐させるモデルの層数を決めます。残りの層は必要に応じて転送します。[Tela v0.5.18の入力形式](https://github.com/sfumato-ai/tela/blob/v0.5.18/docs/cli.md#full-cli-option-reference) · [予算の計算](https://github.com/sfumato-ai/tela/blob/v0.5.18/native/src/models/common/vram.h#L15-L28)
+- **VRAM予算（GiB）**　12.5 GiBなら `12.5` または `12.5gb` と入力します。`12000mb` のようにMiBでも指定できます。`auto` はCUDAとNVMLの空き容量を取得し、両方取れれば小さい方を採用します。Telaが再利用できる確保済み領域を加えて安全余裕を引き、GPUに常駐させるモデルの層数を決めます。残りの層は必要に応じて転送します。[Tela v0.5.18の入力形式](https://github.com/sfumato-ai/tela/blob/v0.5.18/docs/cli.md#full-cli-option-reference) · [予算の計算](https://github.com/sfumato-ai/tela/blob/v0.5.18/native/src/models/common/vram.h#L15-L28)
 
 #### ログの読み方
 
