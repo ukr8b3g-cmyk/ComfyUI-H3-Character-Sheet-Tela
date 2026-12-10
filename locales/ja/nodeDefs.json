@@ -1,0 +1,27 @@
+{
+  "H3CharacterSheetTelaRender": {
+    "description": "Designerで作ったプロンプトと参照画像から、Telaでキャラクターシートを生成します。IMAGE出力をSave Imageに接続します。",
+    "inputs": {
+      "prompt": {"name": "プロンプト", "tooltip": "Designerが組み立てたプロンプトを接続します。"},
+      "width": {"name": "幅", "tooltip": "Designerが指定する出力幅です。単位はピクセル。Telaでは32の倍数を使います。"},
+      "height": {"name": "高さ", "tooltip": "Designerが指定する出力高さです。単位はピクセル。Telaでは32の倍数を使います。"},
+      "character_image": {"name": "キャラクター画像", "tooltip": "主役の参照画像です。プロンプトのPicture 1に対応します。"},
+      "layout_image": {"name": "レイアウト画像", "tooltip": "Designerの配置ガイドです。使用時はキャラクター画像の次に渡します。"},
+      "reference_image_1": {"name": "追加参照1", "tooltip": "Designerの追加参照1です。衣装など、画像の役割はDesignerで設定します。"},
+      "reference_image_2": {"name": "追加参照2", "tooltip": "Designerの追加参照2です。衣装など、画像の役割はDesignerで設定します。"},
+      "reference_image_3": {"name": "追加参照3", "tooltip": "Designerの追加参照3です。衣装など、画像の役割はDesignerで設定します。"},
+      "seed": {"name": "シード", "tooltip": "固定値で同じ初期ノイズを使います。-1と0はランダムです。ほかの負数は対応する符号なし64ビット値に変換します。"},
+      "checkpoint": {"name": "モデル", "tooltip": "models/diffusion_models/ に置いたMiniMax H3 Imageを選びます。例は minimax_h3_image_pruned_int8_convrot.safetensors です。"},
+      "text_encoder": {"name": "テキストエンコーダー", "tooltip": "models/text_encoders/ に置いたH3用Qwen3-VL 32Bを選びます。例は qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors です。"},
+      "image_vae": {"name": "画像VAE", "tooltip": "生成結果を画像に戻すVAEです。models/vae/ の minimax_h3_image_vae_fp16.safetensors などを選びます。"},
+      "video_vae": {"name": "参照VAE", "tooltip": "入力の参照画像をエンコードします。models/vae/ の minimax_h3_video_vae_int8_convrot.safetensors などを選びます。"},
+      "steps": {"name": "ステップ数", "tooltip": "ノイズ除去のステップ数です。数値を編集すると、そのステップ数を手動で指定できます。"},
+      "cfg": {"name": "CFG", "tooltip": "プロンプトへの追従を調整するガイダンスの強さです。同梱のH3 Imageワークフローは1.0を使います。"},
+      "use_model_schedule": {"name": "モデル既定のステップを使う", "tooltip": "モデル内蔵のサンプリングスケジュールを使用します。同梱例のINT8モデルはPDDの6ステップです。"},
+      "vram_budget": {"name": "VRAM予算（GiB）", "tooltip": "16または16gbと入力すると16 GiBです。autoでは空きVRAMを基にTelaが予算を決めます。"}
+    },
+    "outputs": {
+      "0": {"name": "画像", "tooltip": "生成したキャラクターシートです。標準のSave Imageに接続して保存します。"}
+    }
+  }
+}

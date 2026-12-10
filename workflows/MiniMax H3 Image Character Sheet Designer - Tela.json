@@ -1,0 +1,698 @@
+{
+  "id": "adc370dd-cefd-4d84-a9c0-c2e29784cadc",
+  "revision": 0,
+  "last_node_id": 121,
+  "last_link_id": 266,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        -130,
+        100
+      ],
+      "size": [
+        380,
+        470
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "IMAGE",
+          "nameLocked": null,
+          "removable": null,
+          "type": "IMAGE",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            255
+          ]
+        },
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "MASK",
+          "nameLocked": null,
+          "removable": null,
+          "type": "MASK",
+          "pos": null,
+          "slot_index": null,
+          "links": []
+        }
+      ],
+      "title": "Character Image",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 46,
+      "type": "LoadImage",
+      "pos": [
+        -140,
+        640
+      ],
+      "size": [
+        380,
+        470
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "IMAGE",
+          "nameLocked": null,
+          "removable": null,
+          "type": "IMAGE",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            256
+          ]
+        },
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "MASK",
+          "nameLocked": null,
+          "removable": null,
+          "type": "MASK",
+          "pos": null,
+          "slot_index": null,
+          "links": []
+        }
+      ],
+      "title": "Reference Image 1",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 47,
+      "type": "LoadImage",
+      "pos": [
+        -140,
+        1160
+      ],
+      "size": [
+        380,
+        470
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "IMAGE",
+          "nameLocked": null,
+          "removable": null,
+          "type": "IMAGE",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            257
+          ]
+        },
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "MASK",
+          "nameLocked": null,
+          "removable": null,
+          "type": "MASK",
+          "pos": null,
+          "slot_index": null,
+          "links": []
+        }
+      ],
+      "title": "Reference Image 2",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 49,
+      "type": "LoadImage",
+      "pos": [
+        -140,
+        1680
+      ],
+      "size": [
+        380,
+        470
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "IMAGE",
+          "nameLocked": null,
+          "removable": null,
+          "type": "IMAGE",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            258
+          ]
+        },
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "MASK",
+          "nameLocked": null,
+          "removable": null,
+          "type": "MASK",
+          "pos": null,
+          "slot_index": null,
+          "links": []
+        }
+      ],
+      "title": "Reference Image 3",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 52,
+      "type": "PrimitiveInt",
+      "pos": [
+        1840,
+        110
+      ],
+      "size": [
+        280,
+        90
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "INT",
+          "nameLocked": null,
+          "removable": null,
+          "type": "INT",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            218
+          ]
+        }
+      ],
+      "title": "Seed / Noise",
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 42,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 109,
+      "type": "H3CharacterSheetTelaRender",
+      "pos": [
+        1310,
+        100
+      ],
+      "size": [
+        510,
+        440
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "H3CharacterSheetTelaRender"
+      },
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 246
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 247
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 249
+        },
+        {
+          "name": "character_image",
+          "type": "IMAGE",
+          "link": 251
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 218
+        },
+        {
+          "name": "layout_image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 250
+        },
+        {
+          "name": "reference_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 252
+        },
+        {
+          "name": "reference_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 253
+        },
+        {
+          "name": "reference_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 254
+        }
+      ],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            259
+          ]
+        }
+      ],
+      "widgets_values": [
+        "minimax/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax_h3_image_vae_fp16.safetensors",
+        "minimax_h3_video_vae_int8_convrot.safetensors",
+        6,
+        1,
+        true,
+        "auto",
+        null,
+        null
+      ],
+      "widgets_values_named": {
+        "checkpoint": "minimax/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "image_vae": "minimax_h3_image_vae_fp16.safetensors",
+        "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
+        "steps": 6,
+        "cfg": 1,
+        "use_model_schedule": true,
+        "vram_budget": "auto",
+        "セットアップ": null,
+        "Telaを解放": null
+      }
+    },
+    {
+      "id": 115,
+      "type": "MiniMaxH3ImageCharacterSheetDesigner",
+      "pos": [
+        280,
+        100
+      ],
+      "size": [
+        1000,
+        1140
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "h3-character-sheet-designer",
+        "ver": "1.5.1",
+        "Node name for S&R": "MiniMaxH3ImageCharacterSheetDesigner"
+      },
+      "inputs": [
+        {
+          "name": "character_image",
+          "type": "IMAGE",
+          "link": 255
+        },
+        {
+          "name": "reference_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 256
+        },
+        {
+          "name": "reference_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 257
+        },
+        {
+          "name": "reference_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 258
+        }
+      ],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            246
+          ]
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            247
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            249
+          ]
+        },
+        {
+          "name": "layout_image",
+          "type": "IMAGE",
+          "links": [
+            250
+          ]
+        },
+        {
+          "name": "character_image",
+          "type": "IMAGE",
+          "links": [
+            251
+          ]
+        },
+        {
+          "name": "reference_image_1",
+          "type": "IMAGE",
+          "links": [
+            252
+          ]
+        },
+        {
+          "name": "reference_image_2",
+          "type": "IMAGE",
+          "links": [
+            253
+          ]
+        },
+        {
+          "name": "reference_image_3",
+          "type": "IMAGE",
+          "links": [
+            254
+          ]
+        }
+      ],
+      "widgets_values": [
+        "{\"hand_state\":\"reference\",\"clothing_mode\":\"garment\",\"clothing_type\":\"reference\",\"footwear_state\":\"reference\",\"schema_version\":3,\"views\":[\"face_front\",\"face_left\",\"body_front\",\"body_left\",\"body_back\"],\"size\":{\"mode\":\"auto\",\"body_height\":1120,\"manual_width\":3168,\"manual_height\":1280},\"part_prompts\":{},\"resolution_profile\":\"high\"}",
+        false,
+        "none"
+      ],
+      "widgets_values_named": {
+        "state_json": "{\"hand_state\":\"reference\",\"clothing_mode\":\"garment\",\"clothing_type\":\"reference\",\"footwear_state\":\"reference\",\"schema_version\":3,\"views\":[\"face_front\",\"face_left\",\"body_front\",\"body_left\",\"body_back\"],\"size\":{\"mode\":\"auto\",\"body_height\":1120,\"manual_width\":3168,\"manual_height\":1280},\"part_prompts\":{},\"resolution_profile\":\"high\"}",
+        "use_layout_image": false,
+        "style": "none"
+      }
+    },
+    {
+      "id": 117,
+      "type": "SaveImage",
+      "pos": [
+        1310,
+        580
+      ],
+      "size": [
+        1020,
+        660
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 259
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "H3_Tela_Sheet"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "H3_Tela_Sheet"
+      }
+    }
+  ],
+  "links": [
+    [
+      246,
+      115,
+      0,
+      109,
+      0,
+      "STRING"
+    ],
+    [
+      247,
+      115,
+      1,
+      109,
+      1,
+      "INT"
+    ],
+    [
+      249,
+      115,
+      2,
+      109,
+      2,
+      "INT"
+    ],
+    [
+      259,
+      109,
+      0,
+      117,
+      0,
+      "IMAGE"
+    ],
+    [
+      251,
+      115,
+      4,
+      109,
+      3,
+      "IMAGE"
+    ],
+    [
+      218,
+      52,
+      0,
+      109,
+      4,
+      "INT"
+    ],
+    [
+      255,
+      4,
+      0,
+      115,
+      0,
+      "IMAGE"
+    ],
+    [
+      256,
+      46,
+      0,
+      115,
+      1,
+      "IMAGE"
+    ],
+    [
+      257,
+      47,
+      0,
+      115,
+      2,
+      "IMAGE"
+    ],
+    [
+      258,
+      49,
+      0,
+      115,
+      3,
+      "IMAGE"
+    ],
+    [
+      250,
+      115,
+      3,
+      109,
+      5,
+      "IMAGE"
+    ],
+    [
+      252,
+      115,
+      5,
+      109,
+      6,
+      "IMAGE"
+    ],
+    [
+      253,
+      115,
+      6,
+      109,
+      7,
+      "IMAGE"
+    ],
+    [
+      254,
+      115,
+      7,
+      109,
+      8,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "frontendVersion": "1.61.13",
+    "ds": {
+      "scale": 0.608186573304644,
+      "offset": [
+        379.05816159579626,
+        359.51855127383385
+      ]
+    }
+  },
+  "extensions": {
+    "seed_widgets": {
+      "109": 6
+    }
+  },
+  "version": 0.4,
+  "seed_widgets": {}
+}

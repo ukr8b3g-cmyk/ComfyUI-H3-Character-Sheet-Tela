@@ -1,0 +1,155 @@
+"""Local runtime discovery and explicit, checksum-verified Windows setup."""
+import hashlib
+from functools import lru_cache
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import threading
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+import folder_paths
+from safetensors import SafetensorError, safe_open
+
+HOME = Path(folder_paths.get_user_directory()) / "h3-sheet-tela"
+LOCAL = Path(__file__).with_name("local.json")
+LOCK = threading.Lock()
+SLOTS = {
+    "checkpoint": ("diffusion_models", ("minimax_h3_image_pruned_int8_convrot.safetensors", "minimax-h3-image-int4.safetensors")),
+    "text_encoder": ("text_encoders", ("qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "qwen3vl_32b_minimax_h3_int4.safetensors")),
+    "image_vae": ("vae", ("minimax_h3_image_vae_fp16.safetensors", "ostris_h3_image_vae_fp16.safetensors")),
+    "video_vae": ("vae", ("minimax_h3_video_vae_int8_convrot.safetensors", "minimax_h3_video_vae_fp16.safetensors")),
+}
+AUTO = "Auto"
+CHOOSE_FILE = "Select a file"
+
+def settings():
+    return json.loads(LOCAL.read_text(encoding="utf-8-sig")) if LOCAL.is_file() else {}
+
+def roots(category):
+    cfg = settings()
+    paths = list(map(Path, folder_paths.get_folder_paths(category)))
+    for base in (cfg.get("model_root"), os.getenv("TELA_MODELS"), os.getenv("COMFYUI_MODELS")):
+        if base:
+            paths.append(Path(base) / category)
+    return list(dict.fromkeys(paths))
+
+def models(category):
+    items = {}
+    for root in roots(category):
+        if root.is_dir():
+            for file in root.rglob("*.safetensors"):
+                items.setdefault(file.relative_to(root).as_posix(), file)
+    return items
+
+def model_catalogs():
+    return {category: models(category) for category in {v[0] for v in SLOTS.values()}}
+
+def default_model(slot, files):
+    _, defaults = SLOTS[slot]
+    return next((key for name in defaults for key, path in files.items() if path.name == name), None)
+
+@lru_cache(maxsize=512)
+def weight_roles(path, modified):
+    """Check the weight header without reading any tensor data."""
+    try:
+        with safe_open(path, framework="np") as weights:
+            keys = set(weights.keys())
+            def shape(*names):
+                return next((list(weights.get_slice(name).get_shape()) for name in names if name in keys), [])
+
+            roles = set()
+            if "adaln_t_table" in keys and shape("final_layer.video_out.weight") == [576, 5376]:
+                roles.add("checkpoint")
+            if shape("model.embed_tokens.weight", "model.language_model.embed_tokens.weight") == [151936, 5120]:
+                if "visual.patch_embed.proj.weight" in keys or "model.visual.patch_embed.proj.weight" in keys:
+                    roles.add("text_encoder")
+            if shape("decoder.x_embedder.weight") == [1024, 24] and shape("decoder.proj_out.weight") == [768, 1024]:
+                roles.add("image_vae")
+            if "minimax_h3_video_vae" in (weights.metadata() or {}) and shape("encoder.conv_in.weight") == [128, 3, 3, 3, 3]:
+                roles.add("video_vae")
+            return roles
+    except (OSError, SafetensorError):
+        return set()
+
+def model_choices(slot, files):
+    _, known = SLOTS[slot]
+    choices = []
+    for name, path in files.items():
+        try:
+            if path.name in known or slot in weight_roles(path, path.stat().st_mtime_ns):
+                choices.append(name)
+        except OSError:
+            continue
+    return sorted(choices)
+
+def select_model(slot, choice, files=None):
+    category, defaults = SLOTS[slot]
+    if files is None:
+        files = models(category)
+    if choice == AUTO:
+        choice = default_model(slot, files)
+    path = files.get(choice)
+    if not path or not path.is_file():
+        raise ValueError(f"Select a compatible {slot} in {category}/. Example: {defaults[0]}")
+    return path.resolve()
+
+def select_models(choices):
+    catalogs = model_catalogs()
+    return {slot: select_model(slot, choices.get(slot, AUTO), catalogs[category])
+            for slot, (category, _) in SLOTS.items()}
+
+def binary(name):
+    cfg = settings()
+    candidates = [cfg.get(name)]
+    if name == "tela":
+        candidates.extend([os.getenv("TELA_EXE"), shutil.which("tela"), HOME / "runtime/0.5.18/bin/tela.exe"])
+    else:
+        candidates.extend([shutil.which(name), HOME / f"runtime/ffmpeg-8.0.1/bin/{name}.exe"])
+    return next((Path(path).resolve() for path in candidates if path and Path(path).is_file()), None)
+
+def install_package(component):
+    if os.name != "nt":
+        raise RuntimeError("Configure an existing Tela and FFmpeg installation for this platform.")
+    if component == "tela":
+        info = subprocess.check_output(["nvidia-smi"], text=True, errors="replace")
+        version = re.search(r"CUDA (?:UMD )?Version:\s*(\d+)\.(\d+)", info)
+        if not version:
+            raise RuntimeError("Could not read CUDA driver support. Configure an existing tela executable.")
+        cuda = "cu134" if tuple(map(int, version.groups())) >= (13, 4) else "cu128"
+        url = f"https://github.com/sfumato-ai/tela/releases/download/v0.5.18/tela-windows-x86_64-{cuda}.zip"
+        digest = {"cu134": "9a960327b4cab148c8aa9f29b33f75335f6301e6e092ef9924f7735ba2f79311", "cu128": "96b9c5c5c1f8bb78d15d07aadb275b71b65f72466a157b4b06fdb246732d030a"}[cuda]
+        target, exe = HOME / "runtime/0.5.18", "tela.exe"
+    else:
+        url = "https://github.com/GyanD/codexffmpeg/releases/download/8.0.1/ffmpeg-8.0.1-essentials_build.zip"
+        digest = "e2aaeaa0fdbc397d4794828086424d4aaa2102cef1fb6874f6ffd29c0b88b673"
+        target, exe = HOME / "runtime/ffmpeg-8.0.1", "ffmpeg.exe"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        archive = Path(tmp) / "download.zip"
+        with urlopen(url, timeout=120) as source, archive.open("wb") as out:
+            shutil.copyfileobj(source, out)
+        with archive.open("rb") as data:
+            if hashlib.file_digest(data, "sha256").hexdigest() != digest:
+                raise RuntimeError(f"Checksum mismatch for {component}")
+        with ZipFile(archive) as package:
+            package.extractall(Path(tmp) / "unpacked")
+        root = next((p.parent.parent for p in (Path(tmp) / "unpacked").rglob(exe) if p.parent.name == "bin"), None)
+        if not root or (component == "tela" and not (root / "assets").is_dir()):
+            raise RuntimeError(f"Incomplete {component} archive")
+        root.rename(target)
+
+def check(install=False):
+    with LOCK:
+        if install and not binary("tela"):
+            install_package("tela")
+        if install and not all(binary(name) for name in ("ffmpeg", "ffprobe")):
+            install_package("ffmpeg")
+        binaries = {key: str(binary(key) or "") for key in ("tela", "ffmpeg", "ffprobe")}
+        if binaries["tela"]:
+            binaries["version"] = subprocess.check_output([binaries["tela"], "--version"], text=True, stderr=subprocess.STDOUT, timeout=15).strip()
+        return binaries
