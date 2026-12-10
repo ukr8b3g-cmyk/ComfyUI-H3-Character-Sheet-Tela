@@ -1,0 +1,13 @@
+[project]
+name = "h3-character-sheet-tela"
+version = "0.1.0"
+description = "Render MiniMax H3 Image character sheets locally with Tela in ComfyUI"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela"
+
+[tool.comfy]
+PublisherId = "ukr8b3g-cmyk"
+DisplayName = "H3 Character Sheet Designer for Tela"

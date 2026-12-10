@@ -26,6 +26,8 @@ Tela版はRTX 5060 Tiでの記録です。どちらもH3 Image INT8、NVFP4-AWQ�
 
 ### 導入と最初の生成
 
+ComfyUI Managerでは **H3 Character Sheet Designer for Tela**（`h3-character-sheet-tela`）で検索します。Registry上の `0.1.0` はGitHubの `v0.1` に対応します。ワークフローを使うには **H3 Character Sheet Designer** も必要です。 [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
+
 1. [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1) から本体ZIPを取得します。[H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) を導入し、この拡張を `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/` に置きます。ComfyUIを再起動すると **H3 / Character Sheet** に **H3 Character Sheet Tela Render** が表示されます。
 2. 初めて重みを用意する場合は、ComfyUIの **テンプレートライブラリ** で **MiniMax-H3-Image: Image Edit** を開き、不足モデルの画面から生成モデル・INT8テキストエンコーダー・画像VAEを取得します。プロンプト拡張用の重みは公式テンプレート側で使います。Tela用の **参照VAE** は下表から別途取得します。手元に対応する重みがあれば再利用できます。 [ComfyUI公式手順](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image)
 3. カスタムノードのテンプレート一覧から **MiniMax H3 Image Character Sheet Designer - Tela** を開くか、上のJSONを読み込みます。人物画像を選び、Designerでビューを設定し、Telaノードの4欄で重みを選びます。同梱JSONのエンコーダーは作例と同じNVFP4-AWQです。公式テンプレートから取得した場合は **テキストエンコーダー** 欄でINT8を選んでください。
@@ -45,6 +47,8 @@ Tela版はRTX 5060 Tiでの記録です。どちらもH3 Image INT8、NVFP4-AWQ�
 参照VAEは入力画像の読み取り、画像VAEは生成したシートの復元に使います。NVIDIA Blackwell環境では同じ配置先に15.69 GBのNVFP4-AWQエンコーダーを置いて選べます。生成モデルは、Tela配布のH3 Image INT4（11.79 GB）も選択できます。 [NVFP4-AWQエンコーダー](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) · [Tela INT4](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/blob/main/dit/minimax-h3-image-int4.safetensors) · [Telaの対応重み](https://github.com/sfumato-ai/tela/blob/v0.5.18/docs/cli.md#model-directory--weights)
 
 ### ランタイムの自動セットアップ
+
+**対応環境。** 自動セットアップはNVIDIA CUDA GPUのあるWindows x64向けです。Linux x86_64ではTelaとFFmpegを手動で導入し、`tela`、`ffmpeg`、`ffprobe` をPATHに通すか、`local.json` にパスを指定します。この拡張でのLinux上の生成は未検証です。Tela v0.5.18の公式バイナリはWindows・Linux向けです。 [Tela v0.5.18の配布元](https://github.com/sfumato-ai/tela/releases/tag/v0.5.18)
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Telaノードのモデル欄、Steps、CFG、VRAM予算、Setupボタン">
 
