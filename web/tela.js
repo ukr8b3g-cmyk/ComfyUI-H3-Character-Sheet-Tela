@@ -145,8 +145,8 @@ app.registerExtension({
                     info = await check(true);
                 }
                 void refreshModel(true);
-                alert([info.model_error || info.assets.version, ...Object.entries({...info.models, ...info.assets})
-                    .filter(([k]) => k !== "version").map(([k,v]) => k + " · " + v)].join("\n"));
+                alert([info.assets.version, info.model_error, ...Object.entries({...info.models, ...info.assets})
+                    .filter(([k]) => k !== "version").map(([k,v]) => k + " · " + v)].filter(Boolean).join("\n"));
             } catch (error) {
                 alert(error.message);
             }

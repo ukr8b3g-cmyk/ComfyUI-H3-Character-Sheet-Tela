@@ -37,10 +37,10 @@ def image_request(prompt, width, height, seed, steps, cfg, images):
     if min(width, height) <= 0 or width % 32 or height % 32:
         raise ValueError(f"Tela requires positive dimensions divisible by 32. Designer returned {width}×{height}.")
     if seed == 0:
-        log.warning("Tela 0.5.18 treats seed 0 as random.")
+        log.warning("Tela treats seed 0 as random.")
     if seed < -1:
         seed += 1 << 64  # Preserve a signed ComfyUI seed as an unsigned 64-bit value.
-    # Tela 0.5.18 reads numeric JSON seeds through a signed 64-bit conversion.
+    # Strings preserve unsigned 64-bit seeds in the Tela API.
     body = dict(prompt=prompt, size=f"{width}x{height}", seed=str(seed), cfg=cfg,
                 refs=[encode_image(im) for im in images if im is not None],
                 output_format="png", response_format="b64_json")
@@ -93,7 +93,9 @@ class Resident:
         budget = budget.strip()
         if budget.isascii() and budget.replace(".", "", 1).isdigit():
             budget += "gb"
-        key = (tuple(binaries.values()), tuple((p, p.stat().st_mtime_ns) for p in selected.values()), budget)
+        preload_codecs = os.getenv("TELA_PRELOAD_CODECS") or "on"
+        key = (tuple(binaries.values()), tuple((p, p.stat().st_mtime_ns) for p in selected.values()),
+               budget, preload_codecs)
         if self.process and self.process.poll() is None and key == self.key:
             return
         self.stop()
@@ -108,7 +110,7 @@ class Resident:
                 "--checkpoint", str(selected["checkpoint"]), "--text-encoder", str(selected["text_encoder"]),
                 "--image-vae", str(selected["image_vae"]), "--video-vae", str(selected["video_vae"]),
                 "--lora", "none", "--work-dir", self.work.name, "--vram-budget", budget]
-        env = dict(os.environ, TELA_API_KEY=self.token)
+        env = dict(os.environ, TELA_API_KEY=self.token, TELA_PRELOAD_CODECS=preload_codecs)
         if root := setup.settings().get("model_root"):
             env["TELA_MODELS"] = root
         env["PATH"] = os.pathsep.join([str(binaries["ffmpeg"].parent), str(binaries["ffprobe"].parent), env.get("PATH", "")])

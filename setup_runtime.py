@@ -18,6 +18,7 @@ from safetensors import SafetensorError, safe_open
 
 HOME = Path(folder_paths.get_user_directory()) / "h3-sheet-tela"
 LOCAL = Path(__file__).with_name("local.json")
+TELA_VERSION = "0.5.19"
 LOCK = threading.Lock()
 log = logging.getLogger(__name__)
 SLOTS = {
@@ -109,10 +110,11 @@ def binary(name):
     cfg = settings()
     candidates = [cfg.get(name)]
     if name == "tela":
-        candidates.extend([os.getenv("TELA_EXE"), shutil.which("tela")])
-        managed = HOME / "runtime/0.5.18"
+        candidates.append(os.getenv("TELA_EXE"))
+        managed = HOME / "runtime" / TELA_VERSION
         if (managed / "assets").is_dir():
             candidates.append(managed / "bin/tela.exe")
+        candidates.append(shutil.which("tela"))
     else:
         candidates.extend([shutil.which(name), HOME / f"runtime/ffmpeg-8.0.1/bin/{name}.exe"])
     return next((Path(path).resolve() for path in candidates if path and Path(path).is_file()), None)
@@ -126,9 +128,12 @@ def install_package(component):
         if not version:
             raise RuntimeError("Could not read CUDA driver support. Configure an existing tela executable.")
         cuda = "cu134" if int(version[1]) >= 13 else "cu128"
-        url = f"https://github.com/sfumato-ai/tela/releases/download/v0.5.18/tela-windows-x86_64-{cuda}.zip"
-        digest = {"cu134": "9a960327b4cab148c8aa9f29b33f75335f6301e6e092ef9924f7735ba2f79311", "cu128": "96b9c5c5c1f8bb78d15d07aadb275b71b65f72466a157b4b06fdb246732d030a"}[cuda]
-        target, executables = HOME / "runtime/0.5.18", ("tela.exe",)
+        url = f"https://github.com/sfumato-ai/tela/releases/download/v{TELA_VERSION}/tela-windows-x86_64-{cuda}.zip"
+        digest = {
+            "cu134": "1c328d872eb660052d00bacc461a8aa99a33a66af8dccd65aa86fc667d748f50",
+            "cu128": "2620c9c69f18b633b248833857f22a7d0c571acc4429e194a728ef8bfcaa9ae4",
+        }[cuda]
+        target, executables = HOME / "runtime" / TELA_VERSION, ("tela.exe",)
     else:
         url = "https://github.com/GyanD/codexffmpeg/releases/download/8.0.1/ffmpeg-8.0.1-essentials_build.zip"
         digest = "e2aaeaa0fdbc397d4794828086424d4aaa2102cef1fb6874f6ffd29c0b88b673"
