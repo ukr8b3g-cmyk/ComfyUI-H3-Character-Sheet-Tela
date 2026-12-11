@@ -65,7 +65,7 @@ The Reference VAE encodes source images, while the Image VAE decodes the finishe
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Tela node model fields, Steps, CFG, VRAM budget and Setup button">
 
-**Setup** shows the Tela executable path and version, along with the paths to FFmpeg and your selected weights. On Windows, confirm the prompt to install missing components or repair an incomplete managed installation. The managed Tela v0.5.19 is installed under `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/`. Setup selects cu134 when the NVIDIA driver reports CUDA 13.0 or later and verifies the archive hash. Download model weights separately and select them in the node. [Tela downloads](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows builds](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+**Setup** shows the Tela executable path and version, along with the paths to FFmpeg and your selected weights. On Windows, confirm the prompt to install missing components or repair a managed Tela installation that fails its version check. An explicitly configured Tela executable is not replaced automatically. The managed Tela v0.5.19 is installed under `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/`. Setup selects cu134 when the NVIDIA driver reports CUDA 13.0 or later and verifies the archive hash. Download model weights separately and select them in the node. [Tela downloads](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows builds](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
 
 If you previously set `tela` in `local.json` or set `TELA_EXE`, update that path to v0.5.19 or clear the override to use the managed installation. Setup uses the managed runtime ahead of PATH and can reuse a PATH installation when the managed runtime is absent.
 
@@ -88,7 +88,7 @@ Keep the existing **MiniMax H3 Image Character Sheet Designer** node to reuse it
 ### Generation settings
 
 - **Steps and CFG.** The supplied INT8 configuration uses six model-defined PDD steps and CFG 1.0. CFG controls guidance strength. Editing Steps switches to a manual step count. Turn on **Use model schedule** to use the checkpoint's schedule again. The same numeric step count can produce a different schedule when specified manually.
-- **Seed.** Use a fixed positive seed to repeat the starting noise. Tela v0.5.19 treats −1 and 0 as random. Other negative integers are converted to unsigned 64-bit seeds so repeating the input preserves the seed.
+- **Seed.** Use a fixed positive seed to repeat the starting noise. Tela v0.5.19 treats −1 and 0 as random on every queued render. Other negative integers are converted to unsigned 64-bit seeds. A linked seed always re-renders because ComfyUI cannot read the linked value during cache checks; a fixed linked seed still starts from the same noise.
 - **VRAM budget (GiB).** Enter `12.5` or `12.5gb` for 12.5 GiB, or use a suffix such as `12000mb` for 12,000 MiB. With `auto`, Tela takes the smaller of the CUDA and NVML free-memory readings when both are available, adds reusable VRAM it already owns, and reserves a safety margin. Tela then chooses how many model layers to keep on the GPU and streams the others as needed. [Tela v0.5.19 options](https://github.com/sfumato-ai/tela/blob/v0.5.19/docs/cli.md#full-cli-option-reference) · [Budget calculation](https://github.com/sfumato-ai/tela/blob/v0.5.19/native/src/models/common/vram.h#L15-L28)
 
 #### Reading the VRAM log
@@ -158,7 +158,7 @@ Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Desig
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Telaノードのモデル欄、Steps、CFG、VRAM予算、Setupボタン">
 
-**セットアップ** を押すと、実際に使うTelaの実行パスとバージョン、FFmpegと選択中の重みのパスが表示されます。Windowsでは不足するランタイムの導入や、管理対象の不完全なインストールの修復を確認画面から行えます。標準のTela v0.5.19の導入先は `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/` です。NVIDIAドライバーのCUDA対応表示が13.0以上ならcu134を選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Telaの配布元](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+**セットアップ** を押すと、実際に使うTelaの実行パスとバージョン、FFmpegと選択中の重みのパスが表示されます。Windowsでは、不足するランタイムの導入や、バージョン確認に失敗する管理対象Telaの修復を確認画面から行えます。標準のTela v0.5.19の導入先は `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/` です。NVIDIAドライバーのCUDA対応表示が13.0以上ならcu134を選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Telaの配布元](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
 
 以前に `local.json` の `tela` や環境変数 `TELA_EXE` を指定した場合は、v0.5.19へのパスに更新するか、指定を外して管理対象のTelaを使います。管理対象のTelaを優先し、なければPATH上のTelaも再利用できます。
 
@@ -181,7 +181,7 @@ Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Desig
 ### 生成設定
 
 - **ステップ数とCFG**　同梱例のINT8モデルは内蔵PDDの6ステップとCFG 1.0を使います。CFGはプロンプトへの追従を調整するガイダンスの強さです。ステップ数を書き換えると手動指定に切り替わります。**モデル既定のステップを使う**をオンにすると、モデル内蔵のスケジュールに戻ります。同じ6でも、手動指定の場合はスケジュールが変わることがあります。
-- **シード**　正の値を固定すると同じ初期ノイズを使います。Tela v0.5.19では `-1` と `0` がランダムです。ほかの負数は対応する符号なし64ビット値に変換するため、同じ値を再利用できます。
+- **シード**　正の値を固定すると同じ初期ノイズを使います。Tela v0.5.19では `-1` と `0` がランダムです。ほかの負数は対応する符号なし64ビット値に変換するため、同じ値を再利用できます。 接続したシードはキャッシュ確認時に値が分からないため毎回生成しますが、固定値なら同じノイズを使います。
 - **VRAM予算（GiB）**　12.5 GiBなら `12.5` または `12.5gb` と入力します。`12000mb` のようにMiBでも指定できます。`auto` はCUDAとNVMLの空き容量を取得し、両方取れれば小さい方を採用します。Telaが再利用できる確保済み領域を加えて安全余裕を引き、GPUに常駐させるモデルの層数を決めます。残りの層は必要に応じて転送します。[Tela v0.5.19の入力形式](https://github.com/sfumato-ai/tela/blob/v0.5.19/docs/cli.md#full-cli-option-reference) · [予算の計算](https://github.com/sfumato-ai/tela/blob/v0.5.19/native/src/models/common/vram.h#L15-L28)
 
 #### ログの読み方

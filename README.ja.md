@@ -63,7 +63,7 @@ Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Desig
 
 <img src="docs/images/tela-render-node.png" width="460" alt="Telaノードのモデル欄、Steps、CFG、VRAM予算、Setupボタン">
 
-**セットアップ** を押すと、実際に使うTelaの実行パスとバージョン、FFmpegと選択中の重みのパスが表示されます。Windowsでは不足するランタイムの導入や、管理対象の不完全なインストールの修復を確認画面から行えます。標準のTela v0.5.19の導入先は `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/` です。NVIDIAドライバーのCUDA対応表示が13.0以上ならcu134を選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Telaの配布元](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
+**セットアップ** を押すと、実際に使うTelaの実行パスとバージョン、FFmpegと選択中の重みのパスが表示されます。Windowsでは、不足するランタイムの導入や、バージョン確認に失敗する管理対象Telaの修復を確認画面から行えます。標準のTela v0.5.19の導入先は `ComfyUI/user/h3-sheet-tela/runtime/0.5.19/` です。NVIDIAドライバーのCUDA対応表示が13.0以上ならcu134を選び、圧縮ファイルのハッシュを確認します。モデルの重みは個別に配置し、ノードで選びます。 [Telaの配布元](https://github.com/sfumato-ai/tela/releases/tag/v0.5.19) · [FFmpeg 8.0.1 Windows版](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1)
 
 以前に `local.json` の `tela` や環境変数 `TELA_EXE` を指定した場合は、v0.5.19へのパスに更新するか、指定を外して管理対象のTelaを使います。管理対象のTelaを優先し、なければPATH上のTelaも再利用できます。
 
@@ -86,7 +86,7 @@ Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Desig
 ### 生成設定
 
 - **ステップ数とCFG**　同梱例のINT8モデルは内蔵PDDの6ステップとCFG 1.0を使います。CFGはプロンプトへの追従を調整するガイダンスの強さです。ステップ数を書き換えると手動指定に切り替わります。**モデル既定のステップを使う**をオンにすると、モデル内蔵のスケジュールに戻ります。同じ6でも、手動指定の場合はスケジュールが変わることがあります。
-- **シード**　正の値を固定すると同じ初期ノイズを使います。Tela v0.5.19では `-1` と `0` がランダムです。ほかの負数は対応する符号なし64ビット値に変換するため、同じ値を再利用できます。
+- **シード**　正の値を固定すると同じ初期ノイズを使います。Tela v0.5.19では `-1` と `0` がランダムです。ほかの負数は対応する符号なし64ビット値に変換するため、同じ値を再利用できます。 接続したシードはキャッシュ確認時に値が分からないため毎回生成しますが、固定値なら同じノイズを使います。
 - **VRAM予算（GiB）**　12.5 GiBなら `12.5` または `12.5gb` と入力します。`12000mb` のようにMiBでも指定できます。`auto` はCUDAとNVMLの空き容量を取得し、両方取れれば小さい方を採用します。Telaが再利用できる確保済み領域を加えて安全余裕を引き、GPUに常駐させるモデルの層数を決めます。残りの層は必要に応じて転送します。[Tela v0.5.19の入力形式](https://github.com/sfumato-ai/tela/blob/v0.5.19/docs/cli.md#full-cli-option-reference) · [予算の計算](https://github.com/sfumato-ai/tela/blob/v0.5.19/native/src/models/common/vram.h#L15-L28)
 
 #### ログの読み方

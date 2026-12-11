@@ -106,18 +106,57 @@ def select_models(choices):
     return {slot: select_model(slot, choices.get(slot, AUTO), catalogs[category])
             for slot, (category, _) in SLOTS.items()}
 
+def tela_candidate():
+    for value, source in ((settings().get("tela"), "local.json"), (os.getenv("TELA_EXE"), "TELA_EXE")):
+        if value:
+            return Path(value), source
+    managed = HOME / "runtime" / TELA_VERSION
+    if managed.exists():
+        return managed / "bin/tela.exe", "managed"
+    path = shutil.which("tela")
+    return (Path(path), "PATH") if path else (None, None)
+
+
+def usable_tela(path, source):
+    if path is None:
+        return None
+    if source == "managed" and not (path.parent.parent / "assets").is_dir():
+        return None
+    if path.is_file():
+        return path.resolve()
+    if source != "managed":
+        raise RuntimeError(f"Tela executable configured via {source} was not found: {path}")
+    return None
+
+
+def tela_version(path):
+    try:
+        return subprocess.check_output([str(path), "--version"], text=True,
+                                       stderr=subprocess.STDOUT, timeout=15).strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"Tela could not run --version: {path} ({exc})") from exc
+
+
+def probe_tela():
+    candidate, source = tela_candidate()
+    path = usable_tela(candidate, source)
+    if path is None:
+        issue = f"Managed Tela is incomplete: {candidate.parent.parent}" if candidate else ""
+        return None, "", issue
+    try:
+        return path, tela_version(path), ""
+    except RuntimeError as exc:
+        if source != "managed":
+            raise RuntimeError(f"Tela from {source} is not working. {exc}") from exc
+        return None, "", str(exc)
+
+
 def binary(name):
-    cfg = settings()
-    candidates = [cfg.get(name)]
     if name == "tela":
-        candidates.append(os.getenv("TELA_EXE"))
-        managed = HOME / "runtime" / TELA_VERSION
-        if (managed / "assets").is_dir():
-            candidates.append(managed / "bin/tela.exe")
-        candidates.append(shutil.which("tela"))
-    else:
-        candidates.extend([shutil.which(name), HOME / f"runtime/ffmpeg-8.0.1/bin/{name}.exe"])
+        return usable_tela(*tela_candidate())
+    candidates = [settings().get(name), shutil.which(name), HOME / f"runtime/ffmpeg-8.0.1/bin/{name}.exe"]
     return next((Path(path).resolve() for path in candidates if path and Path(path).is_file()), None)
+
 
 def install_package(component):
     if os.name != "nt":
@@ -152,6 +191,8 @@ def install_package(component):
                      if p.parent.name == "bin" and all((p.parent / exe).is_file() for exe in executables)), None)
         if root is None or (component == "tela" and not (root / "assets").is_dir()):
             raise RuntimeError(f"Incomplete {component} archive")
+        if component == "tela":
+            tela_version(root / "bin/tela.exe")
         if not target.exists():
             root.rename(target)
             return
@@ -172,11 +213,13 @@ def install_package(component):
 
 def check(install=False):
     with LOCK:
-        if install and not binary("tela"):
+        tela, version, issue = probe_tela()
+        if install and tela is None:
             install_package("tela")
+            tela, version, issue = probe_tela()
+            if tela is None:
+                raise RuntimeError(issue or "Tela was not found after installing the managed runtime.")
         if install and not all(binary(name) for name in ("ffmpeg", "ffprobe")):
             install_package("ffmpeg")
-        binaries = {key: str(binary(key) or "") for key in ("tela", "ffmpeg", "ffprobe")}
-        if binaries["tela"]:
-            binaries["version"] = subprocess.check_output([binaries["tela"], "--version"], text=True, stderr=subprocess.STDOUT, timeout=15).strip()
-        return binaries
+        assets = {key: str(binary(key) or "") for key in ("ffmpeg", "ffprobe")}
+        return dict(tela=str(tela or ""), version=version, tela_issue=issue, **assets)

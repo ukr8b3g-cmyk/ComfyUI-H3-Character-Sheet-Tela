@@ -56,6 +56,12 @@ class TelaRender(io.ComfyNode):
             ], outputs=[io.Image.Output(tooltip="Finished character sheet. Connect this IMAGE output to Save Image.")])
 
     @classmethod
+    def fingerprint_inputs(cls, seed=None, **kwargs):
+        # ComfyUI cannot resolve a linked seed during its cache check.
+        # Re-evaluate those links rather than accidentally caching random requests.
+        return float("NaN") if seed in (None, -1, 0) else seed
+
+    @classmethod
     def execute(cls, prompt, width, height, character_image, seed, steps, cfg, vram_budget="auto",
                 layout_image=None, reference_image_1=None, reference_image_2=None, reference_image_3=None,
                 use_model_schedule=None, **choices):

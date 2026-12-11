@@ -141,12 +141,14 @@ app.registerExtension({
                 let info = await check(false);
                 if (info.missing.length) {
                     const message = label("Download missing runtime components?", "不足するランタイムを取得しますか？");
-                    if (!confirm(message + "\n" + info.missing.join(", "))) return;
+                    const details = [message, info.missing.join(", "), info.assets.tela_issue].filter(Boolean);
+                    if (!confirm(details.join("\n"))) return;
                     info = await check(true);
                 }
                 void refreshModel(true);
                 alert([info.assets.version, info.model_error, ...Object.entries({...info.models, ...info.assets})
-                    .filter(([k]) => k !== "version").map(([k,v]) => k + " · " + v)].filter(Boolean).join("\n"));
+                    .filter(([k]) => k !== "version" && k !== "tela_issue")
+                    .map(([k,v]) => k + " · " + v)].filter(Boolean).join("\n"));
             } catch (error) {
                 alert(error.message);
             }
