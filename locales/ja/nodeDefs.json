@@ -1,15 +1,28 @@
 {
-  "H3CharacterSheetTelaRender": {
-    "description": "Designerで作ったプロンプトと参照画像から、Telaでキャラクターシートを生成します。IMAGE出力をSave Imageに接続します。",
+  "H3CharacterSheetTelaSettings": {
+    "display_name": "H3 キャラクターシート Tela 設定",
+    "description": "ビュー構成を選び、プロンプト・幅・高さを Tela Render へ接続します。キャラクター画像は Tela Render に直接つなぎます。",
     "inputs": {
-      "prompt": {"name": "プロンプト", "tooltip": "Designerが組み立てたプロンプトを接続します。"},
-      "width": {"name": "幅", "tooltip": "Designerが指定する出力幅です。単位はピクセル。Telaでは32の倍数を使います。"},
-      "height": {"name": "高さ", "tooltip": "Designerが指定する出力高さです。単位はピクセル。Telaでは32の倍数を使います。"},
+      "views": {"name": "ビュー構成", "tooltip": "標準5面（3840 × 1536）または全13面（5152 × 1344）を選びます。"},
+      "additional_prompt": {"name": "追加プロンプト", "tooltip": "レイアウトの指示に続けて追加する任意のプロンプトです。"}
+    },
+    "outputs": {
+      "0": {"name": "プロンプト"},
+      "1": {"name": "幅"},
+      "2": {"name": "高さ"}
+    }
+  },
+  "H3CharacterSheetTelaRender": {
+    "description": "プロンプトと参照画像からTelaでキャラクターシートを生成します。IMAGE出力をSave Imageに接続します。",
+    "inputs": {
+      "prompt": {"name": "プロンプト", "tooltip": "シート設定などのプロンプト出力を接続します。"},
+      "width": {"name": "幅", "tooltip": "シートの出力幅です。単位はピクセル。Telaでは32の倍数を使います。"},
+      "height": {"name": "高さ", "tooltip": "シートの出力高さです。単位はピクセル。Telaでは32の倍数を使います。"},
       "character_image": {"name": "キャラクター画像", "tooltip": "主役の参照画像です。プロンプトのPicture 1に対応します。"},
-      "layout_image": {"name": "レイアウト画像", "tooltip": "Designerの配置ガイドです。使用時はキャラクター画像の次に渡します。"},
-      "reference_image_1": {"name": "追加参照1", "tooltip": "Designerの追加参照1です。衣装など、画像の役割はDesignerで設定します。"},
-      "reference_image_2": {"name": "追加参照2", "tooltip": "Designerの追加参照2です。衣装など、画像の役割はDesignerで設定します。"},
-      "reference_image_3": {"name": "追加参照3", "tooltip": "Designerの追加参照3です。衣装など、画像の役割はDesignerで設定します。"},
+      "layout_image": {"name": "レイアウト画像", "tooltip": "任意の配置ガイドです。使用時はキャラクター画像の次に渡します。"},
+      "reference_image_1": {"name": "追加参照1", "tooltip": "任意の追加参照1です。画像の役割はプロンプトで指定します。"},
+      "reference_image_2": {"name": "追加参照2", "tooltip": "任意の追加参照2です。画像の役割はプロンプトで指定します。"},
+      "reference_image_3": {"name": "追加参照3", "tooltip": "任意の追加参照3です。画像の役割はプロンプトで指定します。"},
       "seed": {"name": "シード", "tooltip": "固定値で同じ初期ノイズを使います。-1と0はランダムです。ほかの負数は対応する符号なし64ビット値に変換します。"},
       "checkpoint": {"name": "モデル", "tooltip": "models/diffusion_models/ に置いたMiniMax H3 Imageを選びます。例は minimax_h3_image_pruned_int8_convrot.safetensors です。"},
       "text_encoder": {"name": "テキストエンコーダー", "tooltip": "models/text_encoders/ に置いたH3用Qwen3-VL 32Bを選びます。例は qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors です。"},

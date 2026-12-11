@@ -1,32 +1,29 @@
-# H3 Character Sheet Designer for Tela
+# H3 Character Sheet Designer for Tela (Standalone)
 
 [日本語](README.ja.md)
 
-![H3 Character Sheet Designer connected to Tela in ComfyUI](docs/images/tela-workflow.png)
-
 ## Overview
 
-This is the **Tela edition of H3 Character Sheet Designer** for MiniMax H3 Image in ComfyUI. The Designer supplies the views, prompts and image references. Tela renders the sheet locally and stays loaded between runs. The included template saves PNGs with the standard **Save Image** node.
+Generate MiniMax H3 Image character sheets in ComfyUI using Tela. This standalone workflow does not require a separate Designer node. **H3 Character Sheet Tela Settings** selects the views and optional additional prompt; **Tela Render** uses the character reference, and the standard **Save Image** saves the PNG.
 
-[Download the Tela workflow JSON](workflows/MiniMax%20H3%20Image%20Character%20Sheet%20Designer%20-%20Tela.json)
+[Download the standalone workflow JSON](workflows/MiniMax%20H3%20Image%20Character%20Sheet%20-%20Tela%20Standalone.json)
 
 ### Layout and render times
 
-[Watch the 5-view and 13-view examples (6 s, 720 × 288)](docs/images/tela-render-examples.mp4)
+[Watch the previous workflow’s 5-view and 13-view examples (6 s, 720 × 288)](docs/images/tela-render-examples.mp4)
 
-The included template starts with **Use Layout Image** off. The model arranges the whole sheet from the prompt and character reference, so portrait size, panel placement and viewing direction can vary with the seed. Use a fixed seed to compare changes. The Designer can also send its layout guide when you turn **Use Layout Image** on.
+**Standard 5 views** renders at 3840 × 1536 and **All 13 views** at 5152 × 1344. The model arranges the panels from the prompt and character image. Panel placement and facing direction can vary; use a fixed seed when comparing.
 
 | Workflow | Output | Elapsed time |
 |---|---|---:|
 | Tela, standard 5 views | 3840 × 1536 (5.90 MP) | 50.03 s including initial engine load, 27.21–27.27 s with Tela loaded |
 | Tela, all 13 views | 5152 × 1344 (6.92 MP) | 29.59–39.01 s with Tela loaded |
-| Original MiniMax H3 Image Designer, standard 5 views | 3840 × 1536 (5.90 MP) | 88.70 s |
 
-The Tela runs used an RTX 5060 Ti. Both workflows used the H3 Image INT8 checkpoint, NVFP4-AWQ encoder, 6 steps, CFG 1.0 and Layout Image off. They used different references, seeds and sampling paths. Tela times come from the ComfyUI execution log. The original workflow time comes from its saved ComfyUI execution history. [Original MiniMax H3 Image workflow](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer/blob/v1.5.5/workflows/MiniMax%20H3%20Image%20Character%20Sheet%20Designer.json)
+The times above are historical measurements from the prior workflow, not a benchmark of this standalone template. The renderer used an RTX 5060 Ti, H3 Image INT8, NVFP4-AWQ, six steps, CFG 1.0 and no layout guide.
 
 ## Installation and use
 
-### Tela v0.5.19 benchmark
+### Historical Tela v0.5.19 benchmark
 
 | Tela version | First run (A) | Resident run (B) | Peak GPU VRAM (B) |
 |---|---:|---:|---:|
@@ -39,11 +36,11 @@ On v0.5.19, Tela reported that the auxiliary weights remained in pinned system R
 
 ### Install the nodes
 
-When the Registry package is available, search ComfyUI Manager for **H3 Character Sheet Designer for Tela** (`h3-character-sheet-tela`). Install **H3 Character Sheet Designer** as well to use the bundled workflow. [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
+Registry package: **H3 Character Sheet Designer for Tela** (h3-character-sheet-tela). Use a version that includes the standalone template. [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
 
-1. Download the extension ZIP from [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.3). Install the [H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) dependency and place this extension in `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/`. Restart ComfyUI. **H3 Character Sheet Tela Render** appears under **H3 / Character Sheet**.
+1. Download the extension ZIP from [GitHub v0.1.4](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.4) and extract it under `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/`. Restart ComfyUI. Both Tela nodes appear under **H3 / Character Sheet**.
 2. For a fresh install, open ComfyUI's **Template Library** and search for **MiniMax-H3-Image: Image Edit**. Use its missing-model dialog to get the diffusion model, INT8 text encoder and Image VAE. Its prompt expander is specific to the official workflow. Get the **Reference VAE** separately from the table below. Existing compatible weights can be reused. [Official ComfyUI instructions](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image)
-3. Open **MiniMax H3 Image Character Sheet Designer - Tela** from the custom node templates, or open the JSON linked above. Load a character image, choose the views in the Designer and select the four files in the Tela node. The included JSON selects the NVFP4-AWQ encoder used in the example. Select the INT8 encoder in **Text encoder** if you used the official template to download it.
+3. Open **MiniMax H3 Image Character Sheet - Tela Standalone** from the custom node templates, or import the JSON linked above. Load a character image. In **H3 Character Sheet Tela Settings**, choose the view set and optionally add a prompt. In **Tela Render**, choose the four weights. If you downloaded the official INT8 text encoder in step 2, select it instead of the template’s NVFP4-AWQ encoder.
 4. Click **Setup** and check the result. Queue the workflow when setup has found the runtime and weights. **Save Image** writes the PNG to ComfyUI's output directory. Use **Release Tela** to free VRAM while Tela is idle.
 
 ### Model downloads
@@ -73,17 +70,17 @@ The node requests codec preloading by default. Tela can keep the Qwen text encod
 
 For an existing installation outside the default search locations, set `tela`, `model_root`, `ffmpeg` or `ffprobe` in `local.json` next to this extension's `__init__.py`. Executable entries take full paths. `model_root` points to the directory containing `diffusion_models`, `text_encoders`, and `vae`. ComfyUI's registered model folders are picked up automatically.
 
-### Move an existing Designer workflow to Tela
+### Reference images
 
-Keep the existing **MiniMax H3 Image Character Sheet Designer** node to reuse its views, part prompts and references. Add **H3 Character Sheet Tela Render**, wire `prompt`, `width`, `height`, `character_image` and the optional `layout_image` and `reference_image_1/2/3` to the matching inputs. Connect an integer seed and send Tela's **IMAGE** output to **Save Image**. The character is Picture 1. The layout guide follows it when enabled, then any active additional references.
+The template sends one image from **Load Image** straight to **Tela Render** as <Picture 1>. No layout guide is required. Optional layout and additional reference inputs remain available for manually wired workflows.
 
 ### Troubleshooting
 
-- **A node is missing** — Install both extensions, restart ComfyUI, and reload the page. The template uses ComfyUI's standard **Save Image**.
+- **A node is missing** — Check that the installed version includes the standalone workflow, restart ComfyUI, and reload the browser. Older templates you saved separately may still require their original nodes.
 - **A weight is missing from the dropdown** — Check the folder and filename in the table. Reload ComfyUI and choose the local file, especially when switching from NVFP4-AWQ to INT8 or using a custom model subfolder.
 - **Setup asks to install components** — Open ComfyUI from its local address on the machine running the server and confirm the download. If the driver check or download fails, install the runtime components separately and enter the paths in `local.json`.
-- **Tela does not become ready or reports out of memory** — Read `ComfyUI/user/h3-sheet-tela/serve.log`. Wait for other GPU jobs to finish, or release an idle Tela instance in the workflow that started it. If memory remains tight, try a smaller output size or a lower VRAM budget.
-- **The layout changes between runs** — Check the selected views and fix the seed while comparing. Enable **Use Layout Image** when you want the generated layout to follow the guide more closely.
+- **Tela does not become ready or reports out of memory** — Read `ComfyUI/user/h3-sheet-tela/serve.log`. Wait for other GPU jobs to finish, or release an idle Tela instance in the workflow that started it. If memory remains tight, try Standard 5 views or a lower VRAM budget.
+- **The layout changes between runs** — Check the view selection and use a fixed seed while comparing.
 
 ### Generation settings
 
@@ -99,27 +96,26 @@ For one H3 Image INT8 run on an RTX 5060 Ti at 5.62 MP, the load budget was 12,6
 
 ## 日本語
 
-### H3 Character Sheet Designer のTela版
+### MiniMax H3 ImageをTelaで生成（スタンドアローン）
 
-既存の **H3 Character Sheet Designer** でビュー・プロンプト・参照画像を設定し、MiniMax H3 ImageをTelaでローカル生成します。Telaは連続生成でモデルを再利用します。同梱テンプレートはComfyUI標準の **Save Image** でPNGを保存します。
+MiniMax H3 ImageのキャラクターシートをComfyUIからTelaでローカル生成します。別のDesignerノードは不要です。**シート設定**で面数と追加プロンプトを指定し、**Tela Render**で参照画像を使って生成します。保存は標準の**Save Image**です。
 
-[Tela版ワークフロー JSON](workflows/MiniMax%20H3%20Image%20Character%20Sheet%20Designer%20-%20Tela.json)
+[スタンドアローン版ワークフロー JSON](workflows/MiniMax%20H3%20Image%20Character%20Sheet%20-%20Tela%20Standalone.json)
 
 ### 構図と生成時間
 
-[標準5面と全13面のプレビューを見る（6秒、720 × 288）](docs/images/tela-render-examples.mp4)
+[旧ワークフローで生成した標準5面・全13面の作例（6秒、720 × 288）](docs/images/tela-render-examples.mp4)
 
-同梱テンプレートは **Use Layout Image（レイアウト画像を使う）** がオフです。プロンプトと参照画像から一枚のシートを生成するため、シードによって顔の大きさ、コマの位置、横向きの方向が変わることがあります。調整を比較する場合はシードを固定します。ガイドの位置に寄せたい場合は **Use Layout Image** をオンにできます。
+**標準5面**は3840 × 1536、**全13面**は5152 × 1344です。参照画像とプロンプトからモデルがコマを配置します。コマの位置や人物の向きはシードで変わることがあります。比較時はシードを固定してください。
 
 | ワークフロー | 出力 | 実行時間 |
 |---|---|---:|
 | Tela版・標準5面 | 3840 × 1536（5.90 MP） | 初回ロード込み50.03秒、常駐後27.21～27.27秒 |
 | Tela版・全13面 | 5152 × 1344（6.92 MP） | 常駐後29.59～39.01秒 |
-| 従来のMiniMax H3 Image版・標準5面 | 3840 × 1536（5.90 MP） | 88.70秒 |
 
-Tela版はRTX 5060 Tiでの記録です。どちらもH3 Image INT8、NVFP4-AWQエンコーダー、6ステップ、CFG 1.0、レイアウト画像オフです。参照画像、シード、サンプリング方式は異なります。Tela版はComfyUIの実行ログ、従来版は保存済みのComfyUI実行履歴から集計しました。 [従来のMiniMax H3 Image版ワークフロー](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer/blob/v1.5.5/workflows/MiniMax%20H3%20Image%20Character%20Sheet%20Designer.json)
+上記は旧ワークフローの実測値で、スタンドアローン版の性能は未計測です。RTX 5060 Ti、H3 Image INT8、NVFP4-AWQ、6ステップ、CFG 1.0、レイアウト画像なしで計測しました。
 
-### Tela v0.5.19の実測比較
+### 旧ワークフローでのTela v0.5.19実測比較
 
 | Telaのバージョン | 初回（A） | 常駐後（B） | ピークVRAM（B） |
 |---|---:|---:|---:|
@@ -132,11 +128,11 @@ v0.5.19ではテキストエンコーダーとVAEが固定ページのシステ�
 
 ### 導入と最初の生成
 
-Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Designer for Tela**（`h3-character-sheet-tela`）を検索して導入できます。ワークフローを使うには **H3 Character Sheet Designer** も必要です。 [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
+Registryでの登録名は **H3 Character Sheet Designer for Tela**（h3-character-sheet-tela）です。スタンドアローン版を含む版を使用してください。 [Comfy Registry](https://registry.comfy.org/nodes/h3-character-sheet-tela)
 
-1. [GitHub Releases](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.3) から本体ZIPを取得します。[H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) を導入し、この拡張を `ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/` に置きます。ComfyUIを再起動すると **H3 / Character Sheet** に **H3 Character Sheet Tela Render** が表示されます。
+1. [GitHub v0.1.4](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Character-Sheet-Tela/releases/tag/v0.1.4) から拡張のZIPを取得し、`ComfyUI/custom_nodes/ComfyUI-H3-Character-Sheet-Tela/` に展開します。ComfyUIを再起動すると **H3 / Character Sheet** に2ノードが表示されます。
 2. 初めて重みを用意する場合は、ComfyUIの **テンプレートライブラリ** で **MiniMax-H3-Image: Image Edit** を開き、不足モデルの画面から生成モデル・INT8テキストエンコーダー・画像VAEを取得します。プロンプト拡張用の重みは公式テンプレート側で使います。Tela用の **参照VAE** は下表から別途取得します。手元に対応する重みがあれば再利用できます。 [ComfyUI公式手順](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image)
-3. カスタムノードのテンプレート一覧から **MiniMax H3 Image Character Sheet Designer - Tela** を開くか、上のJSONを読み込みます。人物画像を選び、Designerでビューを設定し、Telaノードの4欄で重みを選びます。同梱JSONのエンコーダーは作例と同じNVFP4-AWQです。公式テンプレートから取得した場合は **テキストエンコーダー** 欄でINT8を選んでください。
+3. カスタムノードのテンプレート一覧から **MiniMax H3 Image Character Sheet - Tela Standalone** を開くか、上のJSONを読み込みます。人物画像を選び、**シート設定**で面数と必要に応じて追加プロンプトを指定します。**Tela Render**で4種類の重みを選びます。公式テンプレートからINT8エンコーダーを取得した場合は、同梱例のNVFP4-AWQからINT8へ切り替えてください。
 4. **セットアップ** を開いてランタイムと重みを確認し、**実行**を押します。PNGは **Save Image** がComfyUIの出力先へ保存します。Telaを使い終えたら **Telaを解放** で待機中のエンジンが使うVRAMを解放できます。
 
 ### 推奨モデルと配置先
@@ -166,17 +162,17 @@ Registryで公開された版は、ComfyUI Managerで **H3 Character Sheet Desig
 
 別の場所に入れたランタイムや共有モデル棚を使う場合は、この拡張の `__init__.py` と同じ場所の `local.json` で `tela`、`model_root`、`ffmpeg`、`ffprobe` を指定できます。実行ファイルはフルパスで指定します。`model_root` は `diffusion_models`、`text_encoders`、`vae` の親フォルダーです。ComfyUIに登録済みのモデル棚はそのまま使えます。
 
-### 既存のDesignerワークフローから移行
+### 参照画像
 
-使っている **MiniMax H3 Image Character Sheet Designer** を残すと、ビュー、個別プロンプト、参照画像を引き継げます。**H3 Character Sheet Tela Render** を追加し、`prompt`、`width`、`height`、`character_image` と、必要に応じて `layout_image`、`reference_image_1/2/3` を同名の端子につなぎます。整数のシードをつなぎ、Telaの **IMAGE** 出力を **Save Image** につなげば完了です。人物画像がPicture 1で、レイアウトガイドを有効にすると次に入り、その後に有効な追加参照が続きます。
+同梱テンプレートでは **Load Image** の人物画像を **Tela Render** に直接つなぎ、<Picture 1>として使います。レイアウトガイドは不要です。必要なら、手動で組むワークフローにレイアウト画像や追加参照の端子を使えます。
 
 ### トラブルシューティング
 
-- **ノードが表示されない** — DesignerとTela版の両方を導入し、ComfyUIを再起動して画面を再読み込みします。同梱テンプレートには標準の **Save Image** が入っています。
+- **ノードが表示されない**：スタンドアローン版を含むソースか確認し、ComfyUIを再起動して画面を再読み込みしてください。別途保存した旧ワークフローでは、当時使っていたノードが必要な場合があります。
 - **重みを選べない** — 上表のファイル名と配置先を確認して画面を再読み込みします。NVFP4-AWQからINT8に変える場合やモデルをサブフォルダーに置いている場合は、実際のファイルを選び直します。
 - **セットアップで取得に失敗する** — ComfyUIを起動しているPCからローカルのアドレスを開きます。ドライバーの検出や取得が失敗したら、手元のランタイムを用意して `local.json` に場所を指定します。
 - **Telaが起動しない／VRAM不足** — `ComfyUI/user/h3-sheet-tela/serve.log` を開きます。ほかのGPU処理が終わってから試すか、Telaを起動したワークフローで待機中のTelaを解放します。空きが少ない場合は出力サイズやVRAM予算を下げます。
-- **コマの並びが変わる** — 選んだビューを確認し、シードを固定して比較します。ガイドの位置に寄せる場合は **レイアウト画像を使う** をオンにします。
+- **コマの並びが変わる**：面数を確認し、比較時はシードを固定してください。
 
 ### 生成設定
 

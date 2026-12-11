@@ -12,6 +12,7 @@ from server import PromptServer
 
 from . import setup_runtime as setup
 from .engine import image_request, resident
+from .sheet_settings import TelaSheetSettings
 
 WEB_DIRECTORY = "./web"
 
@@ -33,15 +34,15 @@ class TelaRender(io.ComfyNode):
                                                tooltip=f"Choose an installed file in models/{category}/. Example: {example}"))
         return io.Schema(node_id="H3CharacterSheetTelaRender", display_name="H3 Character Sheet Tela Render",
             category="H3/Character Sheet",
-            description="Render a character sheet from the Designer's prompt and image references, then connect IMAGE to Save Image.",
+            description="Render a character sheet using a prompt and image references, then connect IMAGE to Save Image.",
             inputs=[
-                io.String.Input("prompt", force_input=True, tooltip="Compiled prompt from the Designer."),
-                io.Int.Input("width", force_input=True, tooltip="Sheet width in pixels from the Designer. Tela uses multiples of 32."),
-                io.Int.Input("height", force_input=True, tooltip="Sheet height in pixels from the Designer. Tela uses multiples of 32."),
+                io.String.Input("prompt", force_input=True, tooltip="Connect a prompt from the sheet settings or another prompt source."),
+                io.Int.Input("width", force_input=True, tooltip="Sheet width in pixels. Tela uses multiples of 32."),
+                io.Int.Input("height", force_input=True, tooltip="Sheet height in pixels. Tela uses multiples of 32."),
                 io.Image.Input("character_image", tooltip="Main character reference. This is Picture 1 in the prompt."),
-                io.Image.Input("layout_image", optional=True, tooltip="Optional layout guide from the Designer, sent after the character reference."),
+                io.Image.Input("layout_image", optional=True, tooltip="Optional layout guide, sent after the character reference."),
                 *[io.Image.Input(f"reference_image_{i}", optional=True,
-                    tooltip=f"Additional reference {i} from the Designer. Its purpose is set on the board.") for i in range(1, 4)],
+                    tooltip=f"Optional additional reference {i}. Describe its role in the prompt.") for i in range(1, 4)],
                 io.Int.Input("seed", force_input=True, min=-(1 << 63), max=0xffffffffffffffff,
                              tooltip="Fixed seeds repeat the same noise. -1 and 0 are random; other negative values are converted to unsigned 64-bit seeds."),
                 *model_inputs,
@@ -102,7 +103,7 @@ def checkpoint_info(choice):
 
 class TelaExtension(ComfyExtension):
     async def get_node_list(self):
-        return [TelaRender]
+        return [TelaSheetSettings, TelaRender]
 
     async def on_load(self):
         routes = PromptServer.instance.routes

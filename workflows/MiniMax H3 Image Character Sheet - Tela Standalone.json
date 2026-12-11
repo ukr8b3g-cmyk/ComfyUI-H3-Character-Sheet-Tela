@@ -1,0 +1,389 @@
+{
+  "id": "1b88e797-38fd-4b41-aa6c-646b03fed21b",
+  "revision": 0,
+  "last_node_id": 118,
+  "last_link_id": 259,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        320,
+        430
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "IMAGE",
+          "nameLocked": null,
+          "removable": null,
+          "type": "IMAGE",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            251
+          ]
+        },
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "MASK",
+          "nameLocked": null,
+          "removable": null,
+          "type": "MASK",
+          "pos": null,
+          "slot_index": null,
+          "links": []
+        }
+      ],
+      "title": "Character Image",
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 118,
+      "type": "H3CharacterSheetTelaSettings",
+      "pos": [
+        355,
+        0
+      ],
+      "size": [
+        315,
+        205
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            246
+          ]
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            247
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            249
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "h3-character-sheet-tela",
+        "ver": "0.1.4",
+        "Node name for S&R": "H3CharacterSheetTelaSettings"
+      },
+      "widgets_values": [
+        "Standard 5 views",
+        ""
+      ],
+      "widgets_values_named": {
+        "views": "Standard 5 views",
+        "additional_prompt": ""
+      }
+    },
+    {
+      "id": 52,
+      "type": "PrimitiveInt",
+      "pos": [
+        355,
+        235
+      ],
+      "size": [
+        315,
+        95
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "locked": null,
+          "name": "INT",
+          "nameLocked": null,
+          "removable": null,
+          "type": "INT",
+          "pos": null,
+          "slot_index": null,
+          "links": [
+            218
+          ]
+        }
+      ],
+      "title": "Seed / Noise",
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 42,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 109,
+      "type": "H3CharacterSheetTelaRender",
+      "pos": [
+        705,
+        0
+      ],
+      "size": [
+        480,
+        440
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "h3-character-sheet-tela",
+        "ver": "0.1.4",
+        "Node name for S&R": "H3CharacterSheetTelaRender"
+      },
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 246
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 247
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 249
+        },
+        {
+          "name": "character_image",
+          "type": "IMAGE",
+          "link": 251
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 218
+        },
+        {
+          "name": "layout_image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "color_off": null,
+          "color_on": null,
+          "dir": null,
+          "label": null,
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            259
+          ]
+        }
+      ],
+      "widgets_values": [
+        "minimax/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax_h3_image_vae_fp16.safetensors",
+        "minimax_h3_video_vae_int8_convrot.safetensors",
+        6,
+        1,
+        true,
+        "auto",
+        null,
+        null
+      ],
+      "widgets_values_named": {
+        "checkpoint": "minimax/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "image_vae": "minimax_h3_image_vae_fp16.safetensors",
+        "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
+        "steps": 6,
+        "cfg": 1,
+        "use_model_schedule": true,
+        "vram_budget": "auto",
+        "セットアップ": null,
+        "Telaを解放": null
+      }
+    },
+    {
+      "id": 117,
+      "type": "SaveImage",
+      "pos": [
+        1220,
+        0
+      ],
+      "size": [
+        440,
+        440
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "Node name for S&R": "SaveImage"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 259
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "H3_Tela_Sheet"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "H3_Tela_Sheet"
+      }
+    }
+  ],
+  "links": [
+    [
+      246,
+      118,
+      0,
+      109,
+      0,
+      "STRING"
+    ],
+    [
+      247,
+      118,
+      1,
+      109,
+      1,
+      "INT"
+    ],
+    [
+      249,
+      118,
+      2,
+      109,
+      2,
+      "INT"
+    ],
+    [
+      251,
+      4,
+      0,
+      109,
+      3,
+      "IMAGE"
+    ],
+    [
+      218,
+      52,
+      0,
+      109,
+      4,
+      "INT"
+    ],
+    [
+      259,
+      109,
+      0,
+      117,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "frontendVersion": "1.61.13",
+    "ds": {
+      "scale": 0.76,
+      "offset": [
+        65,
+        140
+      ]
+    }
+  },
+  "extensions": {
+    "seed_widgets": {
+      "109": 6
+    }
+  },
+  "version": 0.4,
+  "seed_widgets": {}
+}
